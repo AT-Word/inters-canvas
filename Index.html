@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<!-- saved from url=(0078)file:///C:/Users/Fernando%20Avejera/Downloads/inters_canvas_estrategico_3.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterS — Canvas Estratégico de Ocupación</title>
+<style>
+  :root {
+    --naranja: #E8722A;
+    --naranja-claro: #F4934D;
+    --naranja-pale: #FDF0E8;
+    --verde: #4A7C6F;
+    --verde-claro: #6FA99A;
+    --verde-pale: #EAF3F1;
+    --gris-oscuro: #2C2C2C;
+    --gris-medio: #6B6B6B;
+    --gris-claro: #F5F5F3;
+    --blanco: #FFFFFF;
+    --borde: #E8E0D8;
+    --rojo-alerta: #C0392B;
+    --amarillo: #F39C12;
+    --verde-ok: #27AE60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--gris-claro);
+    color: var(--gris-oscuro);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--naranja);
+    color: white;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(232,114,42,0.3);
+  }
+
+  .logo-area h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .logo-area h1 span { font-weight: 300; opacity: 0.85; }
+  .logo-area p { font-size: 12px; opacity: 0.8; margin-top: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-white { background: white; color: var(--naranja); }
+  .btn-white:hover { background: var(--naranja-pale); }
+  .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.5); }
+  .btn-outline:hover { background: rgba(255,255,255,0.15); }
+  .btn-green { background: var(--verde); color: white; }
+  .btn-green:hover { background: var(--verde-claro); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: white;
+    border-bottom: 1px solid var(--borde);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 32px;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gris-medio);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab:hover { color: var(--naranja); background: var(--naranja-pale); }
+  .tab.active { color: var(--naranja); border-bottom-color: var(--naranja); }
+  .tab-icon { font-size: 15px; }
+
+  /* MAIN */
+  main { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--borde);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gris-oscuro);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--gris-medio);
+    margin-bottom: 18px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* KPI BOXES */
+  .kpi-box {
+    background: var(--naranja-pale);
+    border: 1px solid rgba(232,114,42,0.2);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+  .kpi-box.verde { background: var(--verde-pale); border-color: rgba(74,124,111,0.2); }
+  .kpi-box.alerta { background: #FEF9E7; border-color: rgba(243,156,18,0.3); }
+  .kpi-box.rojo { background: #FDEDEC; border-color: rgba(192,57,43,0.2); }
+
+  .kpi-valor {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--naranja);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-box.verde .kpi-valor { color: var(--verde); }
+  .kpi-box.alerta .kpi-valor { color: var(--amarillo); }
+  .kpi-box.rojo .kpi-valor { color: var(--rojo-alerta); }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gris-medio);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--gris-medio);
+    margin-top: 4px;
+  }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--gris-claro);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gris-medio);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--borde);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--borde);
+    color: var(--gris-oscuro);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--naranja-pale); }
+
+  /* CALC TABLE */
+  .tabla-calc .in {
+    position: relative;
+    font-weight: 600;
+    color: var(--gris-oscuro);
+  }
+  body.edit-on .tabla-calc .in {
+    background: var(--naranja-pale);
+    box-shadow: inset 0 0 0 1px rgba(232,114,42,0.3);
+    cursor: text;
+  }
+  body.edit-on .tabla-calc .in:hover { box-shadow: inset 0 0 0 1px var(--naranja); }
+  body.edit-on .tabla-calc .in:focus { outline: none; box-shadow: inset 0 0 0 2px var(--naranja); background: #fff; }
+  .tabla-calc .calc { color: var(--gris-medio); }
+  .tabla-calc .tot { font-weight: 700; color: var(--gris-oscuro); }
+  .tabla-calc thead th[title] { cursor: help; }
+  .tabla-calc thead th[title]::after { content: ' ✎'; font-size: 9px; color: var(--naranja); opacity: 0.6; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-rojo { background: #FDEDEC; color: var(--rojo-alerta); }
+  .badge-verde { background: var(--verde-pale); color: var(--verde); }
+  .badge-naranja { background: var(--naranja-pale); color: var(--naranja); }
+  .badge-gris { background: var(--gris-claro); color: var(--gris-medio); }
+  .badge-amarillo { background: #FEF9E7; color: #E67E22; }
+
+  /* IDEA INPUT AREA */
+  .idea-area {
+    background: var(--gris-claro);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  .idea-area h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gris-medio);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .idea-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .idea-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    font-size: 13px;
+    background: white;
+    color: var(--gris-oscuro);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .idea-input:focus { border-color: var(--naranja); }
+
+  .idea-select {
+    padding: 10px 12px;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    font-size: 12px;
+    background: white;
+    color: var(--gris-oscuro);
+    outline: none;
+    cursor: pointer;
+  }
+  .idea-select:focus { border-color: var(--naranja); }
+
+  .ideas-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .idea-item {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: box-shadow 0.2s;
+  }
+  .idea-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+  .idea-item-content { flex: 1; }
+  .idea-item-text { font-size: 13px; color: var(--gris-oscuro); line-height: 1.5; }
+  .idea-item-meta {
+    font-size: 11px;
+    color: var(--gris-medio);
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    color: var(--gris-medio);
+    cursor: pointer;
+    font-size: 15px;
+    padding: 2px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-delete:hover { opacity: 1; color: var(--rojo-alerta); }
+
+  .votes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-vote {
+    background: var(--gris-claro);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+    color: var(--gris-medio);
+  }
+  .btn-vote:hover, .btn-vote.voted { background: var(--naranja); color: white; border-color: var(--naranja); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--borde);
+    margin: 20px 0;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+  .section-title { font-size: 22px; font-weight: 800; color: var(--gris-oscuro); margin-bottom: 4px; }
+  .section-desc { font-size: 13px; color: var(--gris-medio); line-height: 1.5; max-width: 600px; }
+
+  /* DIAGNÓSTICO PILL */
+  .diag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .diag-pill.problema { background: #FDEDEC; color: var(--rojo-alerta); }
+  .diag-pill.oportunidad { background: var(--verde-pale); color: var(--verde); }
+  .diag-pill.riesgo { background: #FEF9E7; color: #E67E22; }
+  .diag-pill.insight { background: var(--naranja-pale); color: var(--naranja); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 8px;
+    background: var(--borde);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* SOLUCIONES */
+  .solucion-card {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--borde);
+    transition: border-left-color 0.2s;
+  }
+  .solucion-card:hover { border-left-color: var(--naranja); }
+  .solucion-card.alta { border-left-color: var(--verde); }
+  .solucion-card.media { border-left-color: var(--amarillo); }
+  .solucion-card.baja { border-left-color: var(--rojo-alerta); }
+
+  .solucion-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .solucion-title { font-size: 15px; font-weight: 700; color: var(--gris-oscuro); }
+  .solucion-badges { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+
+  .solucion-desc { font-size: 13px; color: var(--gris-medio); line-height: 1.6; margin-bottom: 14px; }
+
+  .implicancias {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .impl-box {
+    background: var(--gris-claro);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .impl-box h5 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gris-medio);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .impl-box p { font-size: 12px; color: var(--gris-oscuro); line-height: 1.5; }
+
+  /* EXPORT TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--verde);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 9999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* RESUMEN FINAL */
+  .resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .resumen-stat {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+  .resumen-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--naranja);
+  }
+  .resumen-label { font-size: 12px; color: var(--gris-medio); margin-top: 2px; }
+
+  /* EMPTY STATE */
+  .empty-ideas {
+    text-align: center;
+    padding: 28px;
+    color: var(--gris-medio);
+    font-size: 13px;
+  }
+  .empty-ideas .emoji { font-size: 28px; margin-bottom: 8px; }
+
+  /* EDITABLE INLINE */
+  .editable {
+    border: 1px dashed transparent;
+    border-radius: 4px;
+    padding: 2px 4px;
+    transition: border-color 0.2s;
+    cursor: text;
+    display: inline-block;
+    min-width: 60px;
+  }
+  .editable:hover { border-color: var(--naranja-claro); }
+  .editable:focus { outline: none; border-color: var(--naranja); background: var(--naranja-pale); }
+
+  /* SEPARATOR LABEL */
+  .sep-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gris-medio);
+  }
+  .sep-label::before, .sep-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--borde);
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    main { padding: 16px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .implicancias { grid-template-columns: 1fr; }
+    .resumen-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .tag-autor {
+    background: var(--naranja-pale);
+    color: var(--naranja);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  /* FLUJO NETO */
+  .flujo-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--borde);
+  }
+  .flujo-row:last-child { border-bottom: none; }
+  .flujo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* UNIVERSAL EDITABLE */
+  [data-edit] {
+    transition: background 0.15s, box-shadow 0.15s;
+    border-radius: 4px;
+  }
+  body.edit-on [data-edit] {
+    cursor: text;
+    box-shadow: inset 0 0 0 1px rgba(232,114,42,0.25);
+  }
+  body.edit-on [data-edit]:hover {
+    box-shadow: inset 0 0 0 1px var(--naranja-claro);
+    background: rgba(253,240,232,0.4);
+  }
+  body.edit-on [data-edit]:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--naranja);
+    background: var(--naranja-pale);
+  }
+
+  /* EDIT MODE BANNER */
+  .edit-banner {
+    background: var(--verde-pale);
+    border-bottom: 1px solid rgba(74,124,111,0.2);
+    padding: 8px 32px;
+    font-size: 12px;
+    color: var(--verde);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  body.edit-on .edit-banner { display: flex; }
+  .edit-banner .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .btn-toggle-edit {
+    background: white; color: var(--naranja);
+    border: 1.5px solid white;
+  }
+  .btn-toggle-edit.activo { background: var(--verde); color: white; border-color: var(--verde); }
+
+  /* IDENTIDAD */
+  .quien-soy {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+  .quien-soy:hover { background: rgba(255,255,255,0.3); }
+
+  /* OVERLAY BIENVENIDA */
+  .bienvenida-overlay {
+    position: fixed; inset: 0;
+    background: rgba(44,44,44,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .bienvenida-card {
+    background: white;
+    border-radius: 18px;
+    padding: 40px;
+    max-width: 460px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .bienvenida-logo {
+    font-size: 32px; font-weight: 800; color: var(--naranja); margin-bottom: 16px;
+  }
+  .bienvenida-logo span { font-weight: 300; opacity: 0.8; }
+  .bienvenida-card h2 { font-size: 20px; color: var(--gris-oscuro); margin-bottom: 10px; }
+  .bienvenida-card p { font-size: 14px; color: var(--gris-medio); line-height: 1.6; margin-bottom: 20px; }
+  .bienvenida-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .bienvenida-botones button {
+    padding: 14px; border-radius: 10px; border: 2px solid var(--borde);
+    background: white; font-size: 15px; font-weight: 700; color: var(--gris-oscuro);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .bienvenida-botones button:hover { border-color: var(--naranja); background: var(--naranja-pale); color: var(--naranja); }
+  .bienvenida-nota {
+    font-size: 12px; color: var(--gris-medio); line-height: 1.5;
+    background: var(--verde-pale); border-radius: 10px; padding: 12px;
+  }
+
+</style>
+</head>
+<body class="edit-on">
+
+<header>
+  <div class="logo-area">
+    <h1>Inter<span>S</span> &nbsp;·&nbsp; Canvas Estratégico</h1>
+    <p>Análisis sistémico de ocupación · Reunión de socias + consultor</p>
+  </div>
+  <div class="header-actions">
+    <span id="quien-soy" class="quien-soy" onclick="elegirIdentidad(true)" title="Cambiar quién soy">👤 <span id="quien-soy-nombre">Fernando</span></span>
+    <button class="btn btn-toggle-edit activo" id="btn-edit" onclick="toggleEdicion()">✓ Editando — clic para terminar</button>
+    <button class="btn btn-green" onclick="exportarMisAportes()">⬆ Enviar mis aportes</button>
+    <button class="btn btn-outline" onclick="importarAportes()">⬇ Importar aportes</button>
+    <button class="btn btn-outline" onclick="exportarResumen()">📄 Resumen</button>
+    <button class="btn btn-white" onclick="limpiarTodo()">🗑 Reiniciar</button>
+  </div>
+</header>
+
+<input type="file" id="file-import" accept=".json,application/json" multiple="" style="display:none">
+
+<div class="edit-banner">
+  <span class="dot-live"></span>
+  Modo edición activo — hacé clic sobre cualquier texto, número o pregunta para ajustarlo. Todo se guarda automáticamente.
+</div>
+
+<div id="bienvenida" class="bienvenida-overlay" style="display: none;">
+  <div class="bienvenida-card">
+    <div class="bienvenida-logo">Inter<span>S</span></div>
+    <h2>Canvas Estratégico de Ocupación</h2>
+    <p>Antes de empezar, decinos quién sos. Tus aportes van a quedar identificados con tu nombre cuando los envíes.</p>
+    <div class="bienvenida-botones" id="bienvenida-botones"><button onclick="setIdentidad(&#39;Fernando&#39;)">Fernando</button><button onclick="setIdentidad(&#39;Camila&#39;)">Camila</button><button onclick="setIdentidad(&#39;Valentina&#39;)">Valentina</button><button onclick="setIdentidad(&#39;Martina&#39;)">Martina</button></div>
+    <div class="bienvenida-nota">Vas a poder leer todo el análisis y cargar tus ideas cuando quieras. <strong>No vas a ver los aportes de las demás</strong> — así cada una piensa sin condicionarse.</div>
+  </div>
+</div>
+
+<nav class="nav-tabs">
+  <div class="tab" onclick="mostrarTab(&#39;panorama&#39;)" data-tab="panorama">
+    <span class="tab-icon">📊</span> Panorama general
+  </div>
+  <div class="tab" onclick="mostrarTab(&#39;pauta&#39;)" data-tab="pauta">
+    <span class="tab-icon">📣</span> 1. Pauta y campañas
+  </div>
+  <div class="tab" onclick="mostrarTab(&#39;publicaciones&#39;)" data-tab="publicaciones">
+    <span class="tab-icon">📱</span> 2. Publicaciones
+  </div>
+  <div class="tab" onclick="mostrarTab(&#39;respuestas&#39;)" data-tab="respuestas">
+    <span class="tab-icon">💬</span> 3. Respuesta a leads
+  </div>
+  <div class="tab active" onclick="mostrarTab(&#39;estadía&#39;)" data-tab="estadía">
+    <span class="tab-icon">🏥</span> 4. Estadía del paciente
+  </div>
+  <div class="tab" onclick="mostrarTab(&#39;bajas&#39;)" data-tab="bajas">
+    <span class="tab-icon">📉</span> 5. Bajas y motivos
+  </div>
+  <div class="tab" onclick="mostrarTab(&#39;soluciones&#39;)" data-tab="soluciones">
+    <span class="tab-icon">🎯</span> 6. Soluciones
+  </div>
+  <div class="tab" onclick="mostrarTab(&#39;resumen&#39;)" data-tab="resumen">
+    <span class="tab-icon">📋</span> Resumen reunión
+  </div>
+</nav>
+
+<main>
+
+<!-- ===================== PANORAMA ===================== -->
+<div id="tab-panorama" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c0" contenteditable="true">Panorama general de Inters</div>
+      <div class="section-desc" data-edit="" data-edit-id="c1" contenteditable="true">Estado actual del centro. Todos los datos son editables. Hacé clic sobre cualquier número para actualizarlo.</div>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px">
+    <div class="kpi-box rojo">
+      <div class="kpi-valor"><span class="editable" data-edit="" data-edit-id="c217" contenteditable="true">67.2%</span></div>
+      <div class="kpi-label" data-edit="" data-edit-id="c2" contenteditable="true">Ocupación actual</div>
+      <div class="kpi-sub" data-edit="" data-edit-id="c3" contenteditable="true">Objetivo: 85%</div>
+      <div class="progress-bar" style="margin-top:10px">
+        <div class="progress-fill" style="width:66%;background:#C0392B"></div>
+      </div>
+    </div>
+    <div class="kpi-box verde">
+      <div class="kpi-valor" id="kpi-altas" data-edit="" data-edit-id="c4" contenteditable="true">32</div>
+      <div class="kpi-label" data-edit="" data-edit-id="c5" contenteditable="true">Altas promedio / mes</div>
+      <div class="kpi-sub" id="kpi-altas-sub" data-edit="" data-edit-id="c6" contenteditable="true">Mejor mes: Abril</div>
+    </div>
+    <div class="kpi-box alerta">
+      <div class="kpi-valor" id="kpi-bajas" data-edit="" data-edit-id="c7" contenteditable="true">23</div>
+      <div class="kpi-label" data-edit="" data-edit-id="c8" contenteditable="true">📈 Evolución mensual de conversión</div>
+      <div class="kpi-sub" id="kpi-neto-sub" data-edit="" data-edit-id="c9" contenteditable="true">Neto promedio: +9</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" data-edit="" data-edit-id="c10" contenteditable="true">📈 Inversión, captación y conversión mensual</div>
+    <div class="card-subtitle" data-edit="" data-edit-id="c11" contenteditable="true">Leads</div>
+    <div style="overflow-x:auto">
+    <table id="tabla-pauta" class="tabla-calc">
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th title="Dato de entrada">Inversión $</th>
+          <th title="Dato de entrada">Leads</th>
+          <th>Costo/Lead</th>
+          <th title="Dato de entrada">Altas</th>
+          <th>Conv. %</th>
+          <th>Costo/Alta</th>
+          <th title="Dato de entrada">Bajas</th>
+          <th>Neto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-mes="Enero">
+          <td>Enero</td>
+          <td class="in" data-f="inv" contenteditable="true">508143</td>
+          <td class="in" data-f="leads" contenteditable="true">416</td>
+          <td class="calc" data-f="cpl">$1.221</td>
+          <td class="in" data-f="altas" contenteditable="true"></td>
+          <td class="calc" data-f="conv">—</td>
+          <td class="calc" data-f="cpa">—</td>
+          <td class="in" data-f="bajas" contenteditable="true"></td>
+          <td class="calc" data-f="neto">—</td>
+        </tr>
+        <tr data-mes="Febrero">
+          <td>Febrero</td>
+          <td class="in" data-f="inv" contenteditable="true">746629</td>
+          <td class="in" data-f="leads" contenteditable="true">432</td>
+          <td class="calc" data-f="cpl">$1.728</td>
+          <td class="in" data-f="altas" contenteditable="true">11</td>
+          <td class="calc" data-f="conv"><span class="badge badge-rojo">2,55%</span></td>
+          <td class="calc" data-f="cpa">$67.875</td>
+          <td class="in" data-f="bajas" contenteditable="true">5</td>
+          <td class="calc" data-f="neto" style="color: var(--verde); font-weight: 700;">+6</td>
+        </tr>
+        <tr data-mes="Marzo">
+          <td>Marzo</td>
+          <td class="in" data-f="inv" contenteditable="true">857753</td>
+          <td class="in" data-f="leads" contenteditable="true">473</td>
+          <td class="calc" data-f="cpl">$1.813</td>
+          <td class="in" data-f="altas" contenteditable="true">34</td>
+          <td class="calc" data-f="conv"><span class="badge badge-rojo">7,19%</span></td>
+          <td class="calc" data-f="cpa">$25.228</td>
+          <td class="in" data-f="bajas" contenteditable="true">44</td>
+          <td class="calc" data-f="neto" style="color: var(--rojo-alerta); font-weight: 700;">-10</td>
+        </tr>
+        <tr data-mes="Abril">
+          <td>Abril</td>
+          <td class="in" data-f="inv" contenteditable="true">380210</td>
+          <td class="in" data-f="leads" contenteditable="true">208</td>
+          <td class="calc" data-f="cpl">$1.828</td>
+          <td class="in" data-f="altas" contenteditable="true">44</td>
+          <td class="calc" data-f="conv"><span class="badge badge-verde">21,15%</span></td>
+          <td class="calc" data-f="cpa">$8.641</td>
+          <td class="in" data-f="bajas" contenteditable="true">25</td>
+          <td class="calc" data-f="neto" style="color: var(--verde); font-weight: 700;">+19</td>
+        </tr>
+        <tr data-mes="Mayo">
+          <td>Mayo</td>
+          <td class="in" data-f="inv" contenteditable="true">708665</td>
+          <td class="in" data-f="leads" contenteditable="true">304</td>
+          <td class="calc" data-f="cpl">$2.331</td>
+          <td class="in" data-f="altas" contenteditable="true">45</td>
+          <td class="calc" data-f="conv"><span class="badge badge-amarillo">14,80%</span></td>
+          <td class="calc" data-f="cpa">$15.748</td>
+          <td class="in" data-f="bajas" contenteditable="true">22</td>
+          <td class="calc" data-f="neto" style="color: var(--verde); font-weight: 700;">+23</td>
+        </tr>
+        <tr data-mes="Junio">
+          <td>Junio</td>
+          <td class="in" data-f="inv" contenteditable="true">990000</td>
+          <td class="in" data-f="leads" contenteditable="true">244</td>
+          <td class="calc" data-f="cpl">$4.057</td>
+          <td class="in" data-f="altas" contenteditable="true">27</td>
+          <td class="calc" data-f="conv"><span class="badge badge-naranja">11,07%</span></td>
+          <td class="calc" data-f="cpa">$36.667</td>
+          <td class="in" data-f="bajas" contenteditable="true">20</td>
+          <td class="calc" data-f="neto" style="color: var(--verde); font-weight: 700;">+7</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:700;background:var(--gris-claro)">
+          <td>Total / Prom.</td>
+          <td class="tot" data-f="inv">$4.191.400</td>
+          <td class="tot" data-f="leads">2.077</td>
+          <td class="tot" data-f="cpl">$2.163</td>
+          <td class="tot" data-f="altas">161</td>
+          <td class="tot" data-f="conv"><span class="badge badge-gris">11,35%</span></td>
+          <td class="tot" data-f="cpa">$30.832</td>
+          <td class="tot" data-f="bajas">116</td>
+          <td class="tot" data-f="neto">+9/mes</td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+    <div style="font-size:11px;color:var(--gris-medio);margin-top:8px;line-height:1.5" data-edit="" data-edit-id="c184" contenteditable="true">
+      <strong>Cómo se calcula:</strong> Costo/Lead = Inversión ÷ Leads · Conv.% = Altas ÷ Leads · Costo/Alta = Inversión ÷ Altas · Neto = Altas − Bajas. La fila Total suma Inversión/Leads/Altas/Bajas y promedia los ratios.
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c12" contenteditable="true">🔄 Modelo de flujo neto</div>
+      <div class="card-subtitle" data-edit="" data-edit-id="c13" contenteditable="true">Calculado en vivo desde la tabla de arriba</div>
+      <div class="flujo-row">
+        <div class="flujo-dot" style="background:var(--verde)"></div>
+        <span style="flex:1">Leads mensuales promedio</span>
+        <strong id="fn-leads">346</strong>
+      </div>
+      <div class="flujo-row">
+        <div class="flujo-dot" style="background:var(--naranja)"></div>
+        <span style="flex:1">Tasa de conversión promedio</span>
+        <strong id="fn-conv">11,35%</strong>
+      </div>
+      <div class="flujo-row">
+        <div class="flujo-dot" style="background:var(--verde)"></div>
+        <span style="flex:1">Altas promedio / mes</span>
+        <strong id="fn-altas">+32</strong>
+      </div>
+      <div class="flujo-row">
+        <div class="flujo-dot" style="background:var(--rojo-alerta)"></div>
+        <span style="flex:1">Bajas promedio / mes</span>
+        <strong id="fn-bajas">−23</strong>
+      </div>
+      <div class="flujo-row" style="border-top:2px solid var(--borde);margin-top:4px;padding-top:10px">
+        <div class="flujo-dot" style="background:var(--naranja)"></div>
+        <span style="flex:1"><strong>Crecimiento neto promedio</strong></span>
+        <strong id="fn-neto" style="color:var(--verde)">+9/mes</strong>
+      </div>
+      <div class="flujo-row">
+        <div class="flujo-dot" style="background:var(--gris-medio)"></div>
+        <span style="flex:1">Costo por alta promedio</span>
+        <strong id="fn-cpa">$30.832</strong>
+      </div>
+      <div class="flujo-row">
+        <div class="flujo-dot" style="background:var(--amarillo)"></div>
+        <span style="flex:1">Slots V sin paciente (18,4%)</span>
+        <strong style="color:var(--rojo-alerta)">Solo captación nueva</strong>
+      </div>
+
+      <div class="sep-label" data-edit="" data-edit-id="c14" contenteditable="true">Observación clave</div>
+      <div style="background:var(--naranja-pale);border-radius:8px;padding:12px;font-size:13px;color:var(--gris-oscuro);line-height:1.6" data-edit="" data-edit-id="c185" contenteditable="true">
+        <strong>Abril es excepción, no regla.</strong> La demanda está gatillada por el calendario escolar: abril convierte al 21% con la <em>menor</em> inversión del semestre ($380K). Junio, con la <em>mayor</em> inversión ($990K), convierte 11% y el costo por alta se dispara. Más presupuesto no compra más conversión.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" data-edit="" data-edit-id="c15" contenteditable="true">🗺 Mapa sistémico del problema</div>
+    <div class="card-subtitle" data-edit="" data-edit-id="c16" contenteditable="true">Las seis dimensiones están interconectadas — una mejora en aislamiento tiene impacto limitado</div>
+    <div class="grid-3" style="margin-top:4px">
+      <div style="background:var(--naranja-pale);border-radius:10px;padding:16px;border:1px solid rgba(232,114,42,0.2)">
+        <div style="font-size:20px;margin-bottom:6px">📣</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px" data-edit="" data-edit-id="c186" contenteditable="true">Pauta y campañas</div>
+        <div style="font-size:12px;color:var(--gris-medio);line-height:1.5" data-edit="" data-edit-id="c187" contenteditable="true">Alta variabilidad estacional. El calendario escolar domina la conversión, no el presupuesto publicitario.</div>
+        <div style="margin-top:8px"><span class="badge badge-amarillo">Impacto estacional</span></div>
+      </div>
+      <div style="background:var(--verde-pale);border-radius:10px;padding:16px;border:1px solid rgba(74,124,111,0.2)">
+        <div style="font-size:20px;margin-bottom:6px">📱</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px" data-edit="" data-edit-id="c188" contenteditable="true">Publicaciones</div>
+        <div style="font-size:12px;color:var(--gris-medio);line-height:1.5" data-edit="" data-edit-id="c189" contenteditable="true">Canal orgánico real pero no medido. No se sabe qué % de los leads viene de pauta, derivaciones o boca a boca. Sin atribución no se puede asignar presupuesto con criterio.</div>
+        <div style="margin-top:8px"><span class="badge badge-amarillo">Sin atribución</span></div>
+      </div>
+      <div style="background:#FEF9E7;border-radius:10px;padding:16px;border:1px solid rgba(243,156,18,0.2)">
+        <div style="font-size:20px;margin-bottom:6px">💬</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px" data-edit="" data-edit-id="c190" contenteditable="true">Respuesta a leads</div>
+        <div style="font-size:12px;color:var(--gris-medio);line-height:1.5" data-edit="" data-edit-id="c191" contenteditable="true">Seguimiento inconsistente, depende de la recepcionista de turno. 85% de consultas no convierte sin causa documentada.</div>
+        <div style="margin-top:8px"><span class="badge badge-amarillo">Sin protocolo</span></div>
+      </div>
+      <div style="background:var(--naranja-pale);border-radius:10px;padding:16px;border:1px solid rgba(232,114,42,0.2)">
+        <div style="font-size:20px;margin-bottom:6px">🏥</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px" data-edit="" data-edit-id="c192" contenteditable="true">Estadía del paciente</div>
+        <div style="font-size:12px;color:var(--gris-medio);line-height:1.5" data-edit="" data-edit-id="c193" contenteditable="true">Pacientes promedian 2,5 tratamientos activos. Demanda interna no convertida identificada en notas clínicas.</div>
+        <div style="margin-top:8px"><span class="badge badge-naranja">Oportunidad interna</span></div>
+      </div>
+      <div style="background:#FDEDEC;border-radius:10px;padding:16px;border:1px solid rgba(192,57,43,0.15)">
+        <div style="font-size:20px;margin-bottom:6px">📉</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px" data-edit="" data-edit-id="c194" contenteditable="true">Bajas y motivos</div>
+        <div style="font-size:12px;color:var(--gris-medio);line-height:1.5" data-edit="" data-edit-id="c195" contenteditable="true">~23/mes promedio (Feb–Jun). Motivos: precio, fricción operativa, cambio de cobertura, "desaparece". Sin categorización sistemática ni intento de retención.</div>
+        <div style="margin-top:8px"><span class="badge badge-rojo">Alto impacto</span></div>
+      </div>
+      <div style="background:var(--verde-pale);border-radius:10px;padding:16px;border:1px solid rgba(74,124,111,0.2)">
+        <div style="font-size:20px;margin-bottom:6px">🎯</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px" data-edit="" data-edit-id="c196" contenteditable="true">Soluciones</div>
+        <div style="font-size:12px;color:var(--gris-medio);line-height:1.5" data-edit="" data-edit-id="c197" contenteditable="true">Sin software hasta validar el proceso. El orden importa: protocolo → datos → herramienta. No al revés.</div>
+        <div style="margin-top:8px"><span class="badge badge-verde">A definir en reunión</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c17" contenteditable="true">💡 Observaciones del equipo — Panorama general</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-panorama" placeholder="¿Qué ven bien? ¿Qué les falta en este panorama? Agreguen sus observaciones..." onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;panorama&#39;)">
+      <select class="idea-select" id="autor-panorama">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;panorama&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-panorama"><div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== PAUTA ===================== -->
+<div id="tab-pauta" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c18" contenteditable="true">1. Pauta publicitaria y campañas</div>
+      <div class="section-desc" data-edit="" data-edit-id="c19" contenteditable="true">Análisis del canal pago: inversión, retorno, estacionalidad y oportunidades de mejora.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c20" contenteditable="true">🔍 Diagnóstico actual</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <div class="diag-pill insight" data-edit="" data-edit-id="c21" contenteditable="true">💡 La demanda es estacional, no continua</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c22" contenteditable="true">Abril convierte al 21% con 208 leads y la <em>menor</em> inversión del semestre ($380K). Febrero convierte al 2,5% con 432 leads y casi el doble de inversión. El volumen de presupuesto no explica la diferencia — el calendario escolar sí. Hay meses donde cualquier presupuesto tiene ROI bajo por razones externas.</p>
+        <div class="diag-pill problema" data-edit="" data-edit-id="c23" contenteditable="true">⚠ Sin atribución de canal</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c24" contenteditable="true">No hay dato de qué red social, qué tipo de contenido o qué creatividad genera los leads que sí convierten. Se invierte sin saber qué funciona.</p>
+        <div class="diag-pill problema" data-edit="" data-edit-id="c25" contenteditable="true">⚠ Junio: máxima inversión, peor eficiencia</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c26" contenteditable="true">Junio tuvo la mayor inversión del semestre ($990K) y sin embargo el costo por lead se disparó a $4.057 y el costo por alta a $22.500. Gastar más fuera de la ventana estacional no compró más conversión — la encareció.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c27" contenteditable="true">📊 Costo por alta por mes</div>
+      <div class="card-subtitle" data-edit="" data-edit-id="c28" contenteditable="true">Se actualiza con los datos de la tabla. Cuanto más corta la barra, más eficiente el mes.</div>
+      <div id="cpa-bars" style="margin-top:8px;display:flex;flex-direction:column;gap:10px"><div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Febrero</span><strong style="color:#C0392B">$67.875</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:#C0392B"></div></div>
+      </div><div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Marzo</span><strong style="color:#E8722A">$25.228</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:37.16816833118079%;background:#E8722A"></div></div>
+      </div><div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Abril</span><strong style="color:#27AE60">$8.641</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:12.7308877635345%;background:#27AE60"></div></div>
+      </div><div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Mayo</span><strong style="color:#27AE60">$15.748</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:23.2015126953577%;background:#27AE60"></div></div>
+      </div><div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Junio</span><strong style="color:#F39C12">$36.667</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:54.02058228830293%;background:#F39C12"></div></div>
+      </div></div>
+      <div style="background:var(--naranja-pale);border-radius:8px;padding:10px;margin-top:12px;font-size:12px;line-height:1.5" data-edit="" data-edit-id="c198" contenteditable="true">
+        <strong>Implicancia:</strong> Si el LTV de un paciente es ~$698.400 en 12 meses, incluso el mes más caro da ROI positivo. El punto no es si conviene invertir, sino <em>cuándo</em>: concentrar presupuesto en las ventanas de alta conversión (marzo–abril) y aflojar en los meses de baja demanda donde el costo por alta se multiplica.
+      </div>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c29" contenteditable="true">💡 Ideas del equipo — Pauta y campañas</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-pauta" placeholder="¿Cómo mejorarían la pauta? ¿Qué cambiarían en las campañas?" onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;pauta&#39;)">
+      <select class="idea-select" id="autor-pauta">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;pauta&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-pauta">
+    <div class="idea-item">
+      <div class="idea-item-content">
+        <div class="idea-item-text">Primero entendamos esto con Manu que es quien maneja la pauta, inversion, y campañas. Quiero comprender si ella esta haciendo este analisis o solo se contempla invertir mas = Mas leads. No quiero descartar nada. Porque los datos muestran que invertir en pauta es muy rentable por el LTV del paciente. Pero ¿Hay una manera mejor de hacerlo? Como estamos segmentando las campañas? El contenido tiene buenas reacciones? Que significa invertir mas en pauta?</div>
+        <div class="idea-item-meta">
+          <span class="tag-autor">Fernando</span>
+          <span>10:22 a. m.</span>
+          <div class="votes">
+            <button class="btn-vote " onclick="votarIdea(&#39;pauta&#39;, 1782393731392)">
+              👍 0
+            </button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-delete" onclick="eliminarIdea(&#39;pauta&#39;, 1782393731392)" title="Eliminar">✕</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ===================== PUBLICACIONES ===================== -->
+<div id="tab-publicaciones" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c30" contenteditable="true">2. Publicaciones y contenido orgánico</div>
+      <div class="section-desc" data-edit="" data-edit-id="c31" contenteditable="true">El canal de contenido propio: Instagram, derivaciones, reputación profesional.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c32" contenteditable="true">🔍 Diagnóstico actual</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <div class="diag-pill problema" data-edit="" data-edit-id="c33" contenteditable="true">⚠ Origen de leads no medido</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c34" contenteditable="true">No se sabe qué porcentaje de las consultas llega por pauta paga, por Instagram orgánico, por derivación profesional o por boca a boca. Sin atribución, no se puede saber qué canal sostiene la captación cuando se apaga la pauta.</p>
+        <div class="diag-pill problema" data-edit="" data-edit-id="c35" contenteditable="true">⚠ 19 publicaciones en Instagram</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c36" contenteditable="true">Volumen muy bajo para construir presencia. La cuenta existe pero no hay una estrategia de contenido que posicione a Inters como referente en su zona de influencia.</p>
+        <div class="diag-pill riesgo" data-edit="" data-edit-id="c37" contenteditable="true">⚠ Sin tracking de origen de leads</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c38" contenteditable="true">No se sabe qué porcentaje de las 300 consultas mensuales proviene de Instagram, de derivaciones, de búsqueda orgánica en Google o de recomendaciones. Sin ese dato no se puede asignar presupuesto con criterio.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c39" contenteditable="true">💡 Preguntas clave para la reunión</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+        <div style="background:var(--gris-claro);border-radius:8px;padding:12px;font-size:13px;line-height:1.6;border-left:3px solid var(--naranja)" data-edit="" data-edit-id="c199" contenteditable="true">
+          ¿Cuántos de los 27 ingresos de junio vinieron por derivación de un profesional externo (pediatra, neurólogo, docente) y no por la pauta paga?
+        </div>
+        <div style="background:var(--gris-claro);border-radius:8px;padding:12px;font-size:13px;line-height:1.6;border-left:3px solid var(--naranja)" data-edit="" data-edit-id="c200" contenteditable="true">
+          ¿Hay un protocolo activo para solicitar derivaciones a profesionales de la salud del barrio?
+        </div>
+        <div style="background:var(--gris-claro);border-radius:8px;padding:12px;font-size:13px;line-height:1.6;border-left:3px solid var(--naranja)" data-edit="" data-edit-id="c201" contenteditable="true">
+          ¿Los pacientes actuales recomiendan el centro? ¿Hay algún mecanismo para activar esas recomendaciones?
+        </div>
+        <div style="background:var(--gris-claro);border-radius:8px;padding:12px;font-size:13px;line-height:1.6;border-left:3px solid var(--naranja)" data-edit="" data-edit-id="c202" contenteditable="true">
+          ¿Las publicaciones de Instagram muestran el trabajo real del equipo o son genéricas? ¿Hay diferencial comunicacional claro?
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c40" contenteditable="true">💡 Ideas del equipo — Publicaciones y contenido</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-publicaciones" placeholder="¿Qué contenido generaría más derivaciones? ¿Cómo potenciar el canal orgánico?" onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;publicaciones&#39;)">
+      <select class="idea-select" id="autor-publicaciones">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;publicaciones&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-publicaciones"><div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== RESPUESTAS ===================== -->
+<div id="tab-respuestas" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c41" contenteditable="true">3. Respuesta a consultas de nuevos leads</div>
+      <div class="section-desc" data-edit="" data-edit-id="c42" contenteditable="true">El proceso desde que entra una consulta hasta que se convierte en paciente activo.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c43" contenteditable="true">🔍 Diagnóstico actual</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <div class="diag-pill problema" data-edit="" data-edit-id="c44" contenteditable="true">⚠ Proceso dependiente de la persona</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c45" contenteditable="true">El seguimiento cambia según quién atiende el WhatsApp ese día. No hay protocolo estándar de respuesta: tiempos, guión, criterios de derivación interna ni seguimiento de leads que no responden.</p>
+        <div class="diag-pill riesgo" data-edit="" data-edit-id="c46" contenteditable="true">⚠ Sin registro de motivo de no-cierre</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c47" contenteditable="true">244</p>
+        <div class="diag-pill insight" data-edit="" data-edit-id="c48" contenteditable="true">💡 La ventana de conversión es corta</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c49" contenteditable="true">En salud pediátrica, la urgencia percibida de los padres es alta en el momento de consulta y cae rápido. Un lead que no recibe respuesta en 2-4 horas probablemente ya llamó a otro centro.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c50" contenteditable="true">📋 Proceso actual vs. proceso ideal</div>
+      <table style="margin-top:8px">
+        <thead>
+          <tr><th data-edit="" data-edit-id="c51" contenteditable="true">Paso</th><th data-edit="" data-edit-id="c52" contenteditable="true">Hoy</th><th data-edit="" data-edit-id="c53" contenteditable="true">Ideal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-edit="" data-edit-id="c54" contenteditable="true">Tiempo de respuesta</td><td style="color:var(--rojo-alerta)" data-edit="" data-edit-id="c55" contenteditable="true">Variable</td><td style="color:var(--verde)" data-edit="" data-edit-id="c56" contenteditable="true">&lt; 2 horas</td></tr>
+          <tr><td data-edit="" data-edit-id="c57" contenteditable="true">Quién responde</td><td style="color:var(--rojo-alerta)" data-edit="" data-edit-id="c58" contenteditable="true">Depende del turno</td><td style="color:var(--verde)" data-edit="" data-edit-id="c59" contenteditable="true">Rol definido</td></tr>
+          <tr><td data-edit="" data-edit-id="c60" contenteditable="true">Guión de respuesta</td><td style="color:var(--rojo-alerta)" data-edit="" data-edit-id="c61" contenteditable="true">Libre</td><td style="color:var(--verde)" data-edit="" data-edit-id="c62" contenteditable="true">Protocolo</td></tr>
+          <tr><td data-edit="" data-edit-id="c63" contenteditable="true">Seguimiento 2do contacto</td><td style="color:var(--rojo-alerta)" data-edit="" data-edit-id="c64" contenteditable="true">Sin protocolo</td><td style="color:var(--verde)" data-edit="" data-edit-id="c65" contenteditable="true">24-48hs</td></tr>
+          <tr><td data-edit="" data-edit-id="c66" contenteditable="true">Registro de motivo no-cierre</td><td style="color:var(--rojo-alerta)" data-edit="" data-edit-id="c67" contenteditable="true">No existe</td><td style="color:var(--verde)" data-edit="" data-edit-id="c68" contenteditable="true">Campo obligatorio</td></tr>
+          <tr><td data-edit="" data-edit-id="c69" contenteditable="true">Derivación interna</td><td style="color:var(--amarillo)" data-edit="" data-edit-id="c70" contenteditable="true">Informal</td><td style="color:var(--verde)" data-edit="" data-edit-id="c71" contenteditable="true">Criterio clínico</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c72" contenteditable="true">💡 Ideas del equipo — Respuesta a leads</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-respuestas" placeholder="¿Cómo mejorarían el proceso de respuesta? ¿Quién debería ser el responsable?" onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;respuestas&#39;)">
+      <select class="idea-select" id="autor-respuestas">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;respuestas&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-respuestas"><div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== ESTADÍA ===================== -->
+<div id="tab-estadía" class="section active">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c73" contenteditable="true">4. Estadía del paciente en el centro</div>
+      <div class="section-desc" data-edit="" data-edit-id="c74" contenteditable="true">La experiencia desde que ingresa hasta que se va — o se queda.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c75" contenteditable="true">🔍 Diagnóstico actual</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <div class="diag-pill oportunidad" data-edit="" data-edit-id="c76" contenteditable="true">✓ Pacientes con 2,5 tratamientos promedio</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c77" contenteditable="true">El modelo interdisciplinario funciona — los pacientes que quedan en el centro suelen tener múltiples especialidades. Esto eleva el LTV real por encima de lo que parecería a primera vista.</p>
+        <div class="diag-pill problema" data-edit="" data-edit-id="c78" contenteditable="true">⚠ Demanda interna no convertida</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c79" contenteditable="true">En las observaciones de Tratamientos aparece repetidamente: "Le vendría bien taller pero no puede pagar", "Necesita fono pero no aprobaron", "Hace PSP externo". Hay pacientes que el equipo clínico sabe que necesitan más servicios y no están recibiéndolos en Inters.</p>
+        <div class="diag-pill riesgo" data-edit="" data-edit-id="c80" contenteditable="true">⚠ Sin medición de satisfacción</div>
+        <p style="font-size:13px;color:var(--gris-medio);line-height:1.6" data-edit="" data-edit-id="c81" contenteditable="true">No hay registro de si los pacientes están conformes con el servicio, si recomendarían el centro, ni cuándo empieza a gestarse una baja antes de que ocurra.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c82" contenteditable="true">💰 Valor del paciente en el tiempo</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div style="background:var(--verde-pale);border-radius:8px;padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--verde);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px" data-edit="" data-edit-id="c203" contenteditable="true">Paciente promedio Inters</div>
+          <div style="font-size:13px;line-height:1.6">
+            2,5 tratamientos × <span class="editable" data-edit="" data-edit-id="c218" contenteditable="true">$14.550</span>/sesión × <span class="editable" data-edit="" data-edit-id="c219" contenteditable="true">4</span> sesiones/mes × <span class="editable" data-edit="" data-edit-id="c220" contenteditable="true">12</span> meses
+            <div style="font-size:18px;font-weight:800;color:var(--verde);margin-top:6px" data-edit="" data-edit-id="c204" contenteditable="true">LTV estimado: $1.746.000</div>
+          </div>
+        </div>
+        <div style="background:var(--naranja-pale);border-radius:8px;padding:12px;font-size:12px;line-height:1.5" data-edit="" data-edit-id="c205" contenteditable="true">
+          <strong>Implicancia de retención:</strong> Cada paciente que se va antes de los 6 meses representa una pérdida de más de $873.000 de ingreso potencial. Retener es más rentable que captar.
+        </div>
+        <div style="background:var(--gris-claro);border-radius:8px;padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--gris-medio);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px" data-edit="" data-edit-id="c206" contenteditable="true">Potencial de conversión interna</div>
+          <div style="font-size:12px;line-height:1.5" data-edit="" data-edit-id="c207" contenteditable="true">Si 1 de cada 5 pacientes actuales sumara 1 tratamiento adicional, la ocupación subiría ~8 puntos porcentuales sin captar un solo paciente nuevo. Ojo esto no siempre es viable</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c83" contenteditable="true">💡 Ideas del equipo — Experiencia del paciente</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-estadía" placeholder="¿Cómo mejoraría la experiencia? ¿Cómo activar la derivación interna de especialidades?" onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;estadía&#39;)">
+      <select class="idea-select" id="autor-estadía">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;estadía&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-estadía"><div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== BAJAS ===================== -->
+<div id="tab-bajas" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c84" contenteditable="true">5. Bajas y motivos</div>
+      <div class="section-desc" data-edit="" data-edit-id="c85" contenteditable="true">Entre 20 y 25 bajas por mes según los datos de pauta (promedio Feb–Jun ≈ 23; marzo fue atípico con 44). El agujero del balde que ninguna campaña resuelve si no se cierra primero.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c86" contenteditable="true">📋 Motivos identificados en datos reales</div>
+      <div class="card-subtitle" data-edit="" data-edit-id="c87" contenteditable="true">Mayo–Junio 2026 · Clasificación del consultor basada en Hoja Tratamientos</div>
+      <table>
+        <thead>
+          <tr><th data-edit="" data-edit-id="c88" contenteditable="true">Categoría</th><th data-edit="" data-edit-id="c89" contenteditable="true">Ejemplos reales</th><th data-edit="" data-edit-id="c90" contenteditable="true">Tipo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-edit="" data-edit-id="c91" contenteditable="true"><strong>Económico — particular</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c92" contenteditable="true">Benicio Almiron, Gabriel Osorio, Maira Hochstrasser, Thiago Francesco</td>
+            <td data-edit="" data-edit-id="c93" contenteditable="true"><span class="badge badge-rojo">Estructural</span></td>
+          </tr>
+          <tr>
+            <td data-edit="" data-edit-id="c94" contenteditable="true"><strong>Copago obra social</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c95" contenteditable="true">Tiziano Saracho (4 tratamientos)</td>
+            <td data-edit="" data-edit-id="c96" contenteditable="true"><span class="badge badge-rojo">Estructural</span></td>
+          </tr>
+          <tr>
+            <td data-edit="" data-edit-id="c97" contenteditable="true"><strong>Cambio a OS otro espacio</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c98" contenteditable="true">Donato Dominguez, Isabella Romero, Matheo Guerrero</td>
+            <td data-edit="" data-edit-id="c99" contenteditable="true"><span class="badge badge-amarillo">Parcial</span></td>
+          </tr>
+          <tr>
+            <td data-edit="" data-edit-id="c100" contenteditable="true"><strong>Desaparece sin aviso</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c101" contenteditable="true">Diana Fragueiro (familia, 4 ttos), Joaquin Fragueiro (3 ttos)</td>
+            <td data-edit="" data-edit-id="c102" contenteditable="true"><span class="badge badge-amarillo">Evitable</span></td>
+          </tr>
+          <tr>
+            <td data-edit="" data-edit-id="c103" contenteditable="true"><strong>Fricción operativa</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c104" contenteditable="true">Thiago Francesco — "necesita factura viernes tarde"</td>
+            <td data-edit="" data-edit-id="c105" contenteditable="true"><span class="badge badge-verde">Evitable</span></td>
+          </tr>
+          <tr>
+            <td data-edit="" data-edit-id="c106" contenteditable="true"><strong>Alta clínica</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c107" contenteditable="true">Aaron Alcantara (PSP), Betina Lacerda, Abigail Gomez</td>
+            <td data-edit="" data-edit-id="c108" contenteditable="true"><span class="badge badge-verde">Natural</span></td>
+          </tr>
+          <tr>
+            <td data-edit="" data-edit-id="c109" contenteditable="true"><strong>Vínculo profesional</strong></td>
+            <td style="font-size:11px;color:var(--gris-medio)" data-edit="" data-edit-id="c110" contenteditable="true">Carlos Waldorp — "no hay feeling"</td>
+            <td data-edit="" data-edit-id="c111" contenteditable="true"><span class="badge badge-amarillo">Evitable</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title" data-edit="" data-edit-id="c112" contenteditable="true">⚖ ¿Cuántas bajas son evitables?</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:12px">
+        <div style="background:#FDEDEC;border-radius:8px;padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--rojo-alerta);margin-bottom:4px" data-edit="" data-edit-id="c208" contenteditable="true">ESTRUCTURALES (~40%) · No se pueden retener</div>
+          <div style="font-size:13px;line-height:1.5" data-edit="" data-edit-id="c209" contenteditable="true">Precio genuinamente inaccesible. Bajar el precio no garantiza continuidad y destruye margen. <strong>No atacar con descuento.</strong></div>
+        </div>
+        <div style="background:#FEF9E7;border-radius:8px;padding:14px">
+          <div style="font-size:12px;font-weight:700;color:#E67E22;margin-bottom:4px" data-edit="" data-edit-id="c210" contenteditable="true">PARCIALMENTE EVITABLES (~35%) · Con gestión activa</div>
+          <div style="font-size:13px;line-height:1.5" data-edit="" data-edit-id="c211" contenteditable="true">Familias que se van a otra institución por OS. Con seguimiento oportuno, algunas podrían mantenerse en particular reduciendo frecuencia.</div>
+        </div>
+        <div style="background:var(--verde-pale);border-radius:8px;padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--verde);margin-bottom:4px" data-edit="" data-edit-id="c212" contenteditable="true">EVITABLES (~25%) · Con proceso y detección temprana</div>
+          <div style="font-size:13px;line-height:1.5" data-edit="" data-edit-id="c213" contenteditable="true">Fricción operativa, "desaparece sin aviso", vínculo profesional. Estas bajas ocurren porque nadie las ve venir ni actúa antes.</div>
+        </div>
+        <div style="background:var(--naranja-pale);border-radius:8px;padding:12px;font-size:12px;line-height:1.5" data-edit="" data-edit-id="c214" contenteditable="true">
+          <strong>Estimación:</strong> Con ~23 bajas/mes y ~32 altas/mes, el crecimiento neto promedio es de solo +9 pacientes/mes (Feb–Jun) — mucho menor de lo que sugieren las altas brutas. Recuperar el 25% de las bajas evitables (~5-6 pacientes) casi duplicaría el neto sin captar un lead adicional.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c113" contenteditable="true">💡 Ideas del equipo — Bajas y retención</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-bajas" placeholder="¿Cómo detectar una baja antes de que ocurra? ¿Qué se podría hacer diferente?" onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;bajas&#39;)">
+      <select class="idea-select" id="autor-bajas">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;bajas&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-bajas"><div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== SOLUCIONES ===================== -->
+<div id="tab-soluciones" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c114" contenteditable="true">6. Posibles soluciones</div>
+      <div class="section-desc" data-edit="" data-edit-id="c115" contenteditable="true">Sin software hasta que el proceso esté claro. Ordenadas por velocidad de impacto y costo de implementación.</div>
+    </div>
+  </div>
+
+  <div class="sep-label" data-edit="" data-edit-id="c116" contenteditable="true">Impacto inmediato · Sin costo</div>
+
+  <div class="solucion-card alta">
+    <div class="solucion-header">
+      <div class="solucion-title" data-edit="" data-edit-id="c117" contenteditable="true">A. Protocolo estándar de respuesta a leads</div>
+      <div class="solucion-badges">
+        <span class="badge badge-verde">Rápido</span>
+        <span class="badge badge-verde">Sin costo</span>
+        <span class="badge badge-naranja">Respuesta a leads</span>
+      </div>
+    </div>
+    <div class="solucion-desc" data-edit="" data-edit-id="c118" contenteditable="true">Definir quién responde, en qué tiempo máximo, con qué guión y qué hace si el lead no responde en 24hs. Un documento de una página que estandariza lo que hoy depende de quién esté en el turno.</div>
+    <div class="implicancias">
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c119" contenteditable="true">📈 Impacto operativo</h5>
+        <p data-edit="" data-edit-id="c120" contenteditable="true">Elimina la variabilidad por persona. Cada consulta recibe el mismo nivel de atención independientemente del turno.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c121" contenteditable="true">💰 Impacto financiero</h5>
+        <p data-edit="" data-edit-id="c122" contenteditable="true">Si mejora la conversión de 11% a 14% en meses bajos, son ~10 altas adicionales/mes sin invertir más en pauta.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c123" contenteditable="true">✅ Cómo implementarlo</h5>
+        <p data-edit="" data-edit-id="c124" contenteditable="true">Reunión de 1 hora para definir el protocolo. Un documento compartido. Capacitación de 30 min a la recepción.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c125" contenteditable="true">⚠ Riesgo</h5>
+        <p data-edit="" data-edit-id="c126" contenteditable="true">Sin seguimiento del cumplimiento, el protocolo se abandona en semanas. Necesita responsable y revisión mensual.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="solucion-card alta">
+    <div class="solucion-header">
+      <div class="solucion-title" data-edit="" data-edit-id="c127" contenteditable="true">B. Categorización de motivos de baja (dropdown)</div>
+      <div class="solucion-badges">
+        <span class="badge badge-verde">Esta semana</span>
+        <span class="badge badge-verde">Sin costo</span>
+        <span class="badge badge-rojo">Bajas</span>
+      </div>
+    </div>
+    <div class="solucion-desc" data-edit="" data-edit-id="c128" contenteditable="true">Reemplazar el campo de texto libre en la hoja de Tratamientos por una lista desplegable de 8-10 categorías cerradas. En 60 días se tiene el primer análisis real de por qué se va la gente.</div>
+    <div class="implicancias">
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c129" contenteditable="true">📈 Impacto operativo</h5>
+        <p data-edit="" data-edit-id="c130" contenteditable="true">Convierte las bajas en datos analizables. Permite identificar patrones y actuar antes de que se repitan.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c131" contenteditable="true">💰 Impacto financiero</h5>
+        <p data-edit="" data-edit-id="c132" contenteditable="true">Sin costo directo. El valor está en la información que genera para decisiones futuras de retención.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c133" contenteditable="true">✅ Cómo implementarlo</h5>
+        <p data-edit="" data-edit-id="c134" contenteditable="true">2 horas de trabajo en el Google Sheet. Fernando + Martina definen las categorías. Se activa de inmediato.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c135" contenteditable="true">⚠ Riesgo</h5>
+        <p data-edit="" data-edit-id="c136" contenteditable="true">La categoría "no sé" puede ser usada como escape. Las categorías deben ser mutuamente excluyentes y claras.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep-label" data-edit="" data-edit-id="c137" contenteditable="true">Impacto en 30–60 días · Costo bajo</div>
+
+  <div class="solucion-card media">
+    <div class="solucion-header">
+      <div class="solucion-title" data-edit="" data-edit-id="c138" contenteditable="true">C. Concentrar pauta en ventanas estacionales</div>
+      <div class="solucion-badges">
+        <span class="badge badge-amarillo">30–60 días</span>
+        <span class="badge badge-amarillo">Reasignación de presupuesto</span>
+        <span class="badge badge-naranja">Pauta</span>
+      </div>
+    </div>
+    <div class="solucion-desc" data-edit="" data-edit-id="c139" contenteditable="true">Reducir o pausar la inversión publicitaria en meses de baja conversión (enero-febrero, julio) y concentrar presupuesto en ventanas de alta demanda (marzo-abril, agosto-septiembre). No es gastar más — es gastar mejor.</div>
+    <div class="implicancias">
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c140" contenteditable="true">📈 Impacto operativo</h5>
+        <p data-edit="" data-edit-id="c141" contenteditable="true">Alinea el esfuerzo de captación con la demanda real. Reduce desgaste del equipo en meses donde la conversión estructuralmente es baja.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c142" contenteditable="true">💰 Impacto financiero</h5>
+        <p data-edit="" data-edit-id="c143" contenteditable="true">Si en abril se invierte el doble con la misma tasa del 21%, son ~85 altas vs 44 actuales. +41 pacientes adicionales en un mes.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c144" contenteditable="true">✅ Cómo implementarlo</h5>
+        <p data-edit="" data-edit-id="c145" contenteditable="true">Definir el calendario de inversión para el segundo semestre. Preparar creatividades con anticipación para las ventanas clave.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c146" contenteditable="true">⚠ Riesgo</h5>
+        <p data-edit="" data-edit-id="c147" contenteditable="true">En meses de baja inversión, el centro puede quedar invisible. Mantener presencia mínima con contenido orgánico.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="solucion-card media">
+    <div class="solucion-header">
+      <div class="solucion-title" data-edit="" data-edit-id="c148" contenteditable="true">D. Programa activo de derivaciones profesionales</div>
+      <div class="solucion-badges">
+        <span class="badge badge-amarillo">60 días</span>
+        <span class="badge badge-verde">Bajo costo</span>
+        <span class="badge badge-naranja">Publicaciones / Captación</span>
+      </div>
+    </div>
+    <div class="solucion-desc" data-edit="" data-edit-id="c149" contenteditable="true">Identificar y contactar sistemáticamente a pediatras, neurólogos, psiquiatras y docentes de Recoleta y zonas aledañas. Construir una red de derivación profesional que genere leads de alta calidad y alta conversión.</div>
+    <div class="implicancias">
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c150" contenteditable="true">📈 Impacto operativo</h5>
+        <p data-edit="" data-edit-id="c151" contenteditable="true">Los leads de derivación profesional convierten significativamente más que los de campaña paga porque vienen con una recomendación de autoridad.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c152" contenteditable="true">💰 Impacto financiero</h5>
+        <p data-edit="" data-edit-id="c153" contenteditable="true">Costo casi cero. El trabajo es de networking y comunicación, no de inversión publicitaria. ROI potencialmente superior a cualquier campaña.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c154" contenteditable="true">✅ Cómo implementarlo</h5>
+        <p data-edit="" data-edit-id="c155" contenteditable="true">Mapear 20-30 profesionales de la zona. Carta de presentación + visita o llamada. Protocolo de derivación claro para el profesional externo.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c156" contenteditable="true">⚠ Riesgo</h5>
+        <p data-edit="" data-edit-id="c157" contenteditable="true">Es un canal de construcción lenta. No genera leads inmediatos — el resultado se ve a 3-6 meses de trabajo sostenido.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="solucion-card media">
+    <div class="solucion-header">
+      <div class="solucion-title" data-edit="" data-edit-id="c158" contenteditable="true">E. Sistema de alerta temprana de bajas</div>
+      <div class="solucion-badges">
+        <span class="badge badge-amarillo">30 días</span>
+        <span class="badge badge-verde">Sin costo</span>
+        <span class="badge badge-rojo">Retención</span>
+      </div>
+    </div>
+    <div class="solucion-desc" data-edit="" data-edit-id="c159" contenteditable="true">Pestaña "Pacientes en riesgo" en el Google Sheet actual. Los profesionales registran señales de posible baja. Una persona responsable hace el seguimiento antes de que ocurra la baja.</div>
+    <div class="implicancias">
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c160" contenteditable="true">📈 Impacto operativo</h5>
+        <p data-edit="" data-edit-id="c161" contenteditable="true">Convierte la baja de evento sorpresivo a proceso gestionable. El equipo clínico ya detecta estas señales — solo necesita un canal para reportarlas.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c162" contenteditable="true">💰 Impacto financiero</h5>
+        <p data-edit="" data-edit-id="c163" contenteditable="true">Retener 3-4 bajas/mes evitables = $9-12M de ingreso anual que actualmente se pierde sin intento de retención.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c164" contenteditable="true">✅ Cómo implementarlo</h5>
+        <p data-edit="" data-edit-id="c165" contenteditable="true">Fernando arma la pestaña. Martina Poy define el protocolo de seguimiento. Se presenta al equipo en reunión mensual.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c166" contenteditable="true">⚠ Riesgo</h5>
+        <p data-edit="" data-edit-id="c167" contenteditable="true">Requiere que los profesionales reporten proactivamente. Si no hay cultura de reporte, la pestaña queda vacía.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep-label" data-edit="" data-edit-id="c168" contenteditable="true">Impacto en 90 días · Inversión moderada</div>
+
+  <div class="solucion-card baja">
+    <div class="solucion-header">
+      <div class="solucion-title" data-edit="" data-edit-id="c169" contenteditable="true">F. Protocolo de continuidad mínima para bajas económicas</div>
+      <div class="solucion-badges">
+        <span class="badge badge-gris">90 días</span>
+        <span class="badge badge-amarillo">Diseño de política</span>
+        <span class="badge badge-rojo">Retención</span>
+      </div>
+    </div>
+    <div class="solucion-desc" data-edit="" data-edit-id="c170" contenteditable="true">Para las bajas estructurales por precio: diseñar una alternativa que no sea bajar el precio pero que evite la baja definitiva. Ejemplos: pausa formal de tratamiento con fecha de retorno, reducción temporal de frecuencia, modalidad de sesión de seguimiento mensual.</div>
+    <div class="implicancias">
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c171" contenteditable="true">📈 Impacto operativo</h5>
+        <p data-edit="" data-edit-id="c172" contenteditable="true">El paciente "en pausa" no ocupa un slot pero tampoco está perdido. Cuando su situación económica mejora, retorna a Inters porque el vínculo se mantuvo.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c173" contenteditable="true">💰 Impacto financiero</h5>
+        <p data-edit="" data-edit-id="c174" contenteditable="true">No es ingreso inmediato, pero protege el flujo futuro. Una baja que se convierte en pausa tiene probabilidad de retorno del 40-60% vs. 10-15% si se va definitivamente.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c175" contenteditable="true">✅ Cómo implementarlo</h5>
+        <p data-edit="" data-edit-id="c176" contenteditable="true">Las socias definen las modalidades de pausa posibles. Se comunica al equipo clínico. Se agrega el estado "En pausa" a la base de datos.</p>
+      </div>
+      <div class="impl-box">
+        <h5 data-edit="" data-edit-id="c177" contenteditable="true">⚠ Riesgo</h5>
+        <p data-edit="" data-edit-id="c178" contenteditable="true">Mal diseñado puede generar confusión con los profesionales sobre si el slot está disponible o no. Necesita protocolo claro.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="idea-area">
+    <h4 data-edit="" data-edit-id="c179" contenteditable="true">💡 Soluciones adicionales del equipo</h4>
+    <div class="idea-input-row">
+      <input class="idea-input" id="input-soluciones" placeholder="¿Qué otras soluciones propone el equipo? ¿Qué descartarían? ¿Qué priorizarían?" onkeydown="if(event.key===&#39;Enter&#39;)agregarIdea(&#39;soluciones&#39;)">
+      <select class="idea-select" id="autor-soluciones">
+        <option>Fernando</option><option>Camila</option><option>Valentina</option><option>Martina</option>
+      </select>
+      <button class="btn btn-green" onclick="agregarIdea(&#39;soluciones&#39;)">+ Agregar</button>
+    </div>
+    <div class="ideas-list" id="ideas-soluciones"><div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== RESUMEN ===================== -->
+<div id="tab-resumen" class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-title" data-edit="" data-edit-id="c180" contenteditable="true">Resumen de la reunión</div>
+      <div class="section-desc" data-edit="" data-edit-id="c181" contenteditable="true">Todo lo que el equipo agregó durante la sesión. Exportable al finalizar.</div>
+    </div>
+  </div>
+
+  <div class="resumen-grid" id="resumen-stats">
+    <div class="resumen-stat">
+      <div class="resumen-num" id="total-ideas">1</div>
+      <div class="resumen-label">Ideas registradas</div>
+    </div>
+    <div class="resumen-stat">
+      <div class="resumen-num" id="total-participantes">1</div>
+      <div class="resumen-label">Participantes activos</div>
+    </div>
+    <div class="resumen-stat">
+      <div class="resumen-num" id="total-secciones">1</div>
+      <div class="resumen-label">Secciones con aportes</div>
+    </div>
+  </div>
+
+  <div class="card" id="resumen-contenido">
+    <div class="card-title" data-edit="" data-edit-id="c182" contenteditable="true">📋 Ideas por sección</div>
+    <div class="card-subtitle" data-edit="" data-edit-id="c183" contenteditable="true">Se actualiza en tiempo real mientras el equipo agrega ideas</div>
+    <div id="resumen-ideas-list" style="margin-top:16px"><div style="margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gris-medio);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--borde)">1. Pauta y campañas</div>
+      
+        <div style="background:var(--gris-claro);border-radius:8px;padding:10px 14px;margin-bottom:6px;display:flex;align-items:flex-start;gap:10px">
+          <div style="flex:1">
+            <div style="font-size:13px;line-height:1.5">Primero entendamos esto con Manu que es quien maneja la pauta, inversion, y campañas. Quiero comprender si ella esta haciendo este analisis o solo se contempla invertir mas = Mas leads. No quiero descartar nada. Porque los datos muestran que invertir en pauta es muy rentable por el LTV del paciente. Pero ¿Hay una manera mejor de hacerlo? Como estamos segmentando las campañas? El contenido tiene buenas reacciones? Que significa invertir mas en pauta?</div>
+            <div style="font-size:11px;color:var(--gris-medio);margin-top:4px;display:flex;gap:8px">
+              <span class="tag-autor">Fernando</span>
+              <span>10:22 a. m.</span>
+              
+            </div>
+          </div>
+        </div>
+      
+    </div></div>
+  </div>
+</div>
+
+</main>
+
+<div class="toast" id="toast">Modo edición activo — tocá cualquier texto o dato</div>
+
+<script>
+// ===================== STORAGE KEY =====================
+const STORAGE_KEY = 'inters_canvas_v1';
+const CONTENT_KEY = 'inters_canvas_content_v1';
+const EDITMODE_KEY = 'inters_canvas_editmode_v1';
+
+// ===================== ESTADO =====================
+let ideas = {};
+
+const SECCIONES = ['panorama','pauta','publicaciones','respuestas','estadía','bajas','soluciones'];
+const ETIQUETAS = {
+  panorama: 'Panorama general',
+  pauta: '1. Pauta y campañas',
+  publicaciones: '2. Publicaciones',
+  respuestas: '3. Respuesta a leads',
+  'estadía': '4. Estadía del paciente',
+  bajas: '5. Bajas y motivos',
+  soluciones: '6. Soluciones'
+};
+
+// ===================== INIT =====================
+function init() {
+  const guardado = localStorage.getItem(STORAGE_KEY);
+  if (guardado) {
+    try { ideas = JSON.parse(guardado); } catch(e) { ideas = {}; }
+  }
+  SECCIONES.forEach(s => { if (!ideas[s]) ideas[s] = []; });
+  SECCIONES.forEach(s => renderIdeas(s));
+  actualizarResumen();
+  setupContentEditing();
+}
+
+// ===================== CONTENIDO EDITABLE UNIVERSAL =====================
+// Marca como editable todo bloque de contenido textual del canvas,
+// le asigna un ID estable por orden de aparición, persiste cada cambio
+// y restaura las ediciones guardadas al recargar.
+function setupContentEditing() {
+  // Elementos de contenido que el equipo puede ajustar (títulos, textos, celdas, diagnósticos, etc.)
+  const selectores = [
+    '.section-title', '.section-desc',
+    '.card-title', '.card-subtitle',
+    '.kpi-valor', '.kpi-label', '.kpi-sub',
+    '.diag-pill', '.solucion-title', '.solucion-desc',
+    '.impl-box h5', '.impl-box p',
+    '.sep-label', '.idea-area h4',
+    '.card p',
+    'th', 'td'
+  ].join(',');
+
+  const esEditableSeguro = (el) => {
+    // No tocar si contiene controles interactivos o estructuras
+    if (el.querySelector('input, select, button, table, .progress-bar')) return false;
+    // No tocar contenedores que ya tienen un editable inline adentro (evita doble guardado)
+    if (el.querySelector('.editable')) return false;
+    // No tocar las celdas de la tabla de cálculo (las maneja el motor de cálculo)
+    if (el.closest('#tabla-pauta')) return false;
+    // No tocar las ideas dinámicas (tienen su propio sistema)
+    if (el.closest('.ideas-list')) return false;
+    return true;
+  };
+
+  let idx = 0;
+  const tag = (el) => {
+    if (el.dataset.editId !== undefined) return;
+    if (!esEditableSeguro(el)) return;
+    el.dataset.edit = '';
+    el.dataset.editId = 'c' + (idx++);
+  };
+
+  // 1. Selectores explícitos
+  document.querySelectorAll(selectores).forEach(tag);
+
+  // 2. Cajas de texto con estilos inline (diagnósticos, preguntas clave, observaciones,
+  //    tarjetas del mapa sistémico). Solo las que tienen texto directo y no controles.
+  document.querySelectorAll('.card div[style], .grid-3 > div[style], .grid-2 div[style]').forEach(el => {
+    if (el.dataset.editId !== undefined) return;
+    if (!esEditableSeguro(el)) return;
+    const tieneTextoDirecto = Array.from(el.childNodes)
+      .some(n => n.nodeType === 3 && n.textContent.trim().length > 2);
+    // Caja "hoja": texto directo y a lo sumo spans/strong adentro
+    const hijosComplejos = el.querySelector('div[style] div[style]');
+    if (tieneTextoDirecto && !hijosComplejos) tag(el);
+  });
+
+  // 3. Spans .editable inline (números de KPI, fórmulas de LTV)
+  document.querySelectorAll('.editable').forEach((el) => {
+    if (el.dataset.editId === undefined) { el.dataset.edit = ''; el.dataset.editId = 'c' + (idx++); }
+  });
+
+  // Aplicar listeners y dejar inertes hasta activar modo edición
+  document.querySelectorAll('[data-edit]').forEach(el => {
+    el.setAttribute('contenteditable', 'false');
+    el.addEventListener('input', () => guardarContenido(el));
+    el.addEventListener('blur', () => guardarContenido(el));
+  });
+
+  restaurarContenido();
+  if (localStorage.getItem(EDITMODE_KEY) === 'on') activarEdicion(true);
+}
+
+function guardarContenido(el) {
+  const id = el.dataset.editId;
+  if (!id) return;
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(CONTENT_KEY) || '{}'); } catch(e) {}
+  store[id] = el.innerHTML;
+  try { localStorage.setItem(CONTENT_KEY, JSON.stringify(store)); } catch(e) {}
+}
+
+function restaurarContenido() {
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(CONTENT_KEY) || '{}'); } catch(e) { return; }
+  Object.keys(store).forEach(id => {
+    const el = document.querySelector(`[data-edit-id="${id}"]`);
+    if (el) el.innerHTML = store[id];
+  });
+}
+
+// ===================== TOGGLE MODO EDICIÓN =====================
+let edicionActiva = false;
+
+function toggleEdicion() {
+  activarEdicion(!edicionActiva);
+}
+
+function activarEdicion(estado) {
+  edicionActiva = estado;
+  const btn = document.getElementById('btn-edit');
+  if (estado) {
+    document.body.classList.add('edit-on');
+    document.querySelectorAll('[data-edit], .editable, #tabla-pauta .in').forEach(el => el.setAttribute('contenteditable', 'true'));
+    btn.classList.add('activo');
+    btn.innerHTML = '✓ Editando — clic para terminar';
+    localStorage.setItem(EDITMODE_KEY, 'on');
+    mostrarToast('Modo edición activo — tocá cualquier texto o dato');
+  } else {
+    document.body.classList.remove('edit-on');
+    document.querySelectorAll('[data-edit], .editable, #tabla-pauta .in').forEach(el => el.setAttribute('contenteditable', 'false'));
+    btn.classList.remove('activo');
+    btn.innerHTML = '✏️ Editar contenido';
+    localStorage.setItem(EDITMODE_KEY, 'off');
+    mostrarToast('Edición guardada ✓');
+  }
+}
+
+// ===================== TABS =====================
+function mostrarTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  actualizarResumen();
+}
+
+// ===================== IDEAS =====================
+function agregarIdea(seccion) {
+  const input = document.getElementById(`input-${seccion}`);
+  const autorSel = document.getElementById(`autor-${seccion}`);
+  const texto = input.value.trim();
+  if (!texto) return;
+
+  const idea = {
+    id: Date.now(),
+    texto,
+    autor: autorSel.value,
+    fecha: new Date().toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'}),
+    votos: 0,
+    votado: false
+  };
+
+  if (!ideas[seccion]) ideas[seccion] = [];
+  ideas[seccion].push(idea);
+  guardar();
+  renderIdeas(seccion);
+  input.value = '';
+  actualizarResumen();
+  mostrarToast('Idea agregada ✓');
+}
+
+function eliminarIdea(seccion, id) {
+  ideas[seccion] = ideas[seccion].filter(i => i.id !== id);
+  guardar();
+  renderIdeas(seccion);
+  actualizarResumen();
+}
+
+function votarIdea(seccion, id) {
+  const idea = ideas[seccion].find(i => i.id === id);
+  if (!idea) return;
+  idea.votos = idea.votado ? idea.votos - 1 : idea.votos + 1;
+  idea.votado = !idea.votado;
+  guardar();
+  renderIdeas(seccion);
+}
+
+function renderIdeas(seccion) {
+  const lista = document.getElementById(`ideas-${seccion}`);
+  if (!lista) return;
+  const items = ideas[seccion] || [];
+
+  if (items.length === 0) {
+    lista.innerHTML = `<div class="empty-ideas"><div class="emoji">💬</div><div>Todavía no hay ideas en esta sección.</div></div>`;
+    return;
+  }
+
+  // Ordenar por votos desc
+  const ordenadas = [...items].sort((a, b) => b.votos - a.votos);
+
+  lista.innerHTML = ordenadas.map(idea => `
+    <div class="idea-item">
+      <div class="idea-item-content">
+        <div class="idea-item-text">${idea.texto}</div>
+        <div class="idea-item-meta">
+          <span class="tag-autor">${idea.autor}</span>
+          <span>${idea.fecha}</span>
+          <div class="votes">
+            <button class="btn-vote ${idea.votado ? 'voted' : ''}" onclick="votarIdea('${seccion}', ${idea.id})">
+              👍 ${idea.votos}
+            </button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-delete" onclick="eliminarIdea('${seccion}', ${idea.id})" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+// ===================== GUARDAR =====================
+function guardar() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas)); } catch(e) {}
+}
+
+// ===================== RESUMEN =====================
+function actualizarResumen() {
+  let totalIdeas = 0;
+  let autores = new Set();
+  let seccionesConIdeas = 0;
+
+  SECCIONES.forEach(s => {
+    const items = ideas[s] || [];
+    if (items.length > 0) seccionesConIdeas++;
+    totalIdeas += items.length;
+    items.forEach(i => autores.add(i.autor));
+  });
+
+  const elTotal = document.getElementById('total-ideas');
+  const elPart = document.getElementById('total-participantes');
+  const elSecc = document.getElementById('total-secciones');
+  if (elTotal) elTotal.textContent = totalIdeas;
+  if (elPart) elPart.textContent = autores.size;
+  if (elSecc) elSecc.textContent = seccionesConIdeas;
+
+  const lista = document.getElementById('resumen-ideas-list');
+  if (!lista) return;
+
+  const todasLasIdeas = SECCIONES.flatMap(s =>
+    (ideas[s] || []).map(i => ({...i, seccion: s}))
+  );
+
+  if (todasLasIdeas.length === 0) {
+    lista.innerHTML = `<div class="empty-ideas"><div class="emoji">📝</div><div>Todavía no hay ideas registradas.</div></div>`;
+    return;
+  }
+
+  let html = '';
+  SECCIONES.forEach(s => {
+    const items = (ideas[s] || []).sort((a,b) => b.votos - a.votos);
+    if (items.length === 0) return;
+    html += `<div style="margin-bottom:20px">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gris-medio);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--borde)">${ETIQUETAS[s]}</div>
+      ${items.map(i => `
+        <div style="background:var(--gris-claro);border-radius:8px;padding:10px 14px;margin-bottom:6px;display:flex;align-items:flex-start;gap:10px">
+          <div style="flex:1">
+            <div style="font-size:13px;line-height:1.5">${i.texto}</div>
+            <div style="font-size:11px;color:var(--gris-medio);margin-top:4px;display:flex;gap:8px">
+              <span class="tag-autor">${i.autor}</span>
+              <span>${i.fecha}</span>
+              ${i.votos > 0 ? `<span style="color:var(--naranja);font-weight:700">👍 ${i.votos}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+  });
+
+  lista.innerHTML = html;
+}
+
+// ===================== EXPORT =====================
+function exportarResumen() {
+  const todasLasIdeas = SECCIONES.flatMap(s =>
+    (ideas[s] || []).sort((a,b) => b.votos - a.votos).map(i => ({...i, seccion: ETIQUETAS[s]}))
+  );
+
+  if (todasLasIdeas.length === 0) {
+    mostrarToast('No hay ideas para exportar todavía');
+    return;
+  }
+
+  const fecha = new Date().toLocaleDateString('es-AR');
+  let txt = `INTERS — CANVAS ESTRATÉGICO\nResumen de reunión · ${fecha}\n${'='.repeat(50)}\n\n`;
+
+  SECCIONES.forEach(s => {
+    const items = (ideas[s] || []).sort((a,b) => b.votos - a.votos);
+    if (items.length === 0) return;
+    txt += `\n${ETIQUETAS[s].toUpperCase()}\n${'-'.repeat(40)}\n`;
+    items.forEach((i, idx) => {
+      txt += `${idx+1}. [${i.autor}] ${i.texto}${i.votos > 0 ? ` (👍 ${i.votos})` : ''}\n`;
+    });
+  });
+
+  txt += `\n${'='.repeat(50)}\nTotal ideas: ${todasLasIdeas.length}\n`;
+
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `inters_canvas_${fecha.replace(/\//g,'-')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast('Resumen exportado ✓');
+}
+
+// ===================== LIMPIAR =====================
+function limpiarTodo() {
+  const opcion = prompt('¿Qué querés reiniciar?\n\nEscribí:\n• "ideas" para borrar solo las ideas del equipo\n• "contenido" para volver el texto del canvas a su versión original\n• "todo" para borrar ambos\n\n(Cancelar para no hacer nada)');
+  if (!opcion) return;
+  const o = opcion.trim().toLowerCase();
+
+  if (o === 'ideas' || o === 'todo') {
+    SECCIONES.forEach(s => { ideas[s] = []; });
+    guardar();
+    SECCIONES.forEach(s => renderIdeas(s));
+    actualizarResumen();
+  }
+  if (o === 'contenido' || o === 'todo') {
+    localStorage.removeItem(CONTENT_KEY);
+    location.reload();
+    return;
+  }
+  if (o === 'ideas') mostrarToast('Ideas reiniciadas');
+  else if (o !== 'contenido' && o !== 'todo') mostrarToast('No reconocí esa opción');
+}
+
+// ===================== TOAST =====================
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== MOTOR DE CÁLCULO (TABLA PAUTA) =====================
+const CALC_KEY = 'inters_canvas_calc_v1';
+const MESES_TABLA = ['Enero','Febrero','Marzo','Abril','Mayo','Junio'];
+
+function fmtPesos(n) {
+  if (!isFinite(n) || n === null) return '—';
+  return '$' + Math.round(n).toLocaleString('es-AR');
+}
+function fmtNum(n) {
+  if (!isFinite(n) || n === null) return '—';
+  return Math.round(n).toLocaleString('es-AR');
+}
+function fmtPct(n) {
+  if (!isFinite(n) || n === null) return '—';
+  return n.toFixed(2).replace('.', ',') + '%';
+}
+
+function leerCelda(td) {
+  const txt = (td.textContent || '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+  const v = parseFloat(txt);
+  return isNaN(v) ? null : v;
+}
+
+function badgeConv(pct) {
+  if (pct === null) return '—';
+  let clase = 'badge-rojo';
+  if (pct >= 18) clase = 'badge-verde';
+  else if (pct >= 12) clase = 'badge-amarillo';
+  else if (pct >= 8) clase = 'badge-naranja';
+  return `<span class="badge ${clase}">${fmtPct(pct)}</span>`;
+}
+
+function guardarCalc() {
+  const tabla = document.getElementById('tabla-pauta');
+  if (!tabla) return;
+  const data = {};
+  tabla.querySelectorAll('tbody tr').forEach(tr => {
+    const mes = tr.dataset.mes;
+    data[mes] = {};
+    tr.querySelectorAll('.in').forEach(td => {
+      data[mes][td.dataset.f] = td.textContent.trim();
+    });
+  });
+  try { localStorage.setItem(CALC_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function restaurarCalc() {
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(CALC_KEY) || '{}'); } catch(e) { return; }
+  const tabla = document.getElementById('tabla-pauta');
+  if (!tabla) return;
+  tabla.querySelectorAll('tbody tr').forEach(tr => {
+    const mes = tr.dataset.mes;
+    if (!data[mes]) return;
+    tr.querySelectorAll('.in').forEach(td => {
+      if (data[mes][td.dataset.f] !== undefined) td.textContent = data[mes][td.dataset.f];
+    });
+  });
+}
+
+function recalcular() {
+  const tabla = document.getElementById('tabla-pauta');
+  if (!tabla) return;
+
+  let tInv=0, tLeads=0, tAltas=0, tBajas=0, nConv=0, sumConv=0, nCpa=0, sumCpa=0, nCpl=0, sumCpl=0, nNeto=0, sumNeto=0;
+  const cpaPorMes = [];
+
+  tabla.querySelectorAll('tbody tr').forEach(tr => {
+    const get = f => tr.querySelector(`.in[data-f="${f}"]`);
+    const set = (f, html) => { const c = tr.querySelector(`.calc[data-f="${f}"]`); if (c) c.innerHTML = html; };
+
+    const inv = leerCelda(get('inv'));
+    const leads = leerCelda(get('leads'));
+    const altas = leerCelda(get('altas'));
+    const bajas = leerCelda(get('bajas'));
+
+    const cpl = (inv !== null && leads) ? inv / leads : null;
+    const conv = (altas !== null && leads) ? (altas / leads) * 100 : null;
+    const cpa = (inv !== null && altas) ? inv / altas : null;
+    const neto = (altas !== null && bajas !== null) ? altas - bajas : null;
+
+    set('cpl', cpl !== null ? fmtPesos(cpl) : '—');
+    set('conv', conv !== null ? badgeConv(conv) : '—');
+    set('cpa', cpa !== null ? fmtPesos(cpa) : '—');
+    const netoCell = tr.querySelector('.calc[data-f="neto"]');
+    if (netoCell) {
+      if (neto === null) { netoCell.innerHTML = '—'; netoCell.style.color=''; netoCell.style.fontWeight=''; }
+      else {
+        netoCell.innerHTML = (neto >= 0 ? '+' : '') + fmtNum(neto);
+        netoCell.style.color = neto < 0 ? 'var(--rojo-alerta)' : 'var(--verde)';
+        netoCell.style.fontWeight = '700';
+      }
+    }
+
+    if (inv !== null) tInv += inv;
+    if (leads !== null) tLeads += leads;
+    if (altas !== null) { tAltas += altas; }
+    if (bajas !== null) { tBajas += bajas; }
+    if (conv !== null) { sumConv += conv; nConv++; }
+    if (cpa !== null) { sumCpa += cpa; nCpa++; }
+    if (cpl !== null) { sumCpl += cpl; nCpl++; }
+    if (neto !== null) { sumNeto += neto; nNeto++; }
+    if (cpa !== null) cpaPorMes.push({ mes: tr.dataset.mes, cpa });
+  });
+
+  // Totales / promedios
+  const tot = (f, html) => { const c = tabla.querySelector(`.tot[data-f="${f}"]`); if (c) c.innerHTML = html; };
+  tot('inv', fmtPesos(tInv));
+  tot('leads', fmtNum(tLeads));
+  tot('altas', fmtNum(tAltas));
+  tot('bajas', fmtNum(tBajas));
+  tot('cpl', nCpl ? fmtPesos(sumCpl / nCpl) : '—');
+  tot('conv', nConv ? `<span class="badge badge-gris">${fmtPct(sumConv / nConv)}</span>` : '—');
+  tot('cpa', nCpa ? fmtPesos(sumCpa / nCpa) : '—');
+  tot('neto', nNeto ? ((sumNeto / nNeto >= 0 ? '+' : '') + fmtNum(sumNeto / nNeto) + '/mes') : '—');
+
+  // Panel flujo neto (promedios sobre meses con altas cargadas)
+  const setFN = (id, val) => { const e = document.getElementById(id); if (e) e.innerHTML = val; };
+  const mesesConAltas = nNeto || nConv || 1;
+  setFN('fn-leads', fmtNum(tLeads / (tabla.querySelectorAll('tbody tr').length || 1)));
+  setFN('fn-conv', nConv ? fmtPct(sumConv / nConv) : '—');
+  setFN('fn-altas', '+' + fmtNum(tAltas / (nNeto || mesesConAltas)));
+  setFN('fn-bajas', '−' + fmtNum(tBajas / (nNeto || mesesConAltas)));
+  setFN('fn-neto', nNeto ? ((sumNeto/nNeto>=0?'+':'') + fmtNum(sumNeto/nNeto) + '/mes') : '—');
+  setFN('fn-cpa', nCpa ? fmtPesos(sumCpa / nCpa) : '—');
+
+  // KPI boxes
+  const kAltas = document.getElementById('kpi-altas');
+  const kBajas = document.getElementById('kpi-bajas');
+  const kNetoSub = document.getElementById('kpi-neto-sub');
+  if (kAltas) kAltas.textContent = nNeto ? fmtNum(tAltas / (nNeto||1)) : fmtNum(tAltas/5);
+  if (kBajas) kBajas.textContent = nNeto ? fmtNum(tBajas / (nNeto||1)) : fmtNum(tBajas/5);
+  if (kNetoSub) kNetoSub.textContent = 'Neto promedio: ' + (nNeto ? (sumNeto/nNeto>=0?'+':'') + fmtNum(sumNeto/nNeto) : '—');
+
+  // Barras de costo por alta
+  const cont = document.getElementById('cpa-bars');
+  if (cont && cpaPorMes.length) {
+    const max = Math.max(...cpaPorMes.map(x => x.cpa));
+    cont.innerHTML = cpaPorMes.map(x => {
+      const pct = max ? (x.cpa / max) * 100 : 0;
+      let color = '#27AE60';
+      if (pct > 75) color = '#C0392B';
+      else if (pct > 45) color = '#F39C12';
+      else if (pct > 25) color = '#E8722A';
+      return `<div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>${x.mes}</span><strong style="color:${color}">${fmtPesos(x.cpa)}</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  guardarCalc();
+}
+
+function setupCalc() {
+  const tabla = document.getElementById('tabla-pauta');
+  if (!tabla) return;
+  restaurarCalc();
+  tabla.querySelectorAll('.in').forEach(td => {
+    td.setAttribute('contenteditable', 'false');
+    td.addEventListener('input', recalcular);
+    td.addEventListener('blur', recalcular);
+  });
+  recalcular();
+}
+
+// ===================== IDENTIDAD DE USUARIO =====================
+const IDENTIDAD_KEY = 'inters_canvas_identidad_v1';
+const PERSONAS = ['Fernando', 'Camila', 'Valentina', 'Martina'];
+let identidad = null;
+
+function initIdentidad() {
+  identidad = localStorage.getItem(IDENTIDAD_KEY);
+  if (!identidad) {
+    elegirIdentidad(false);
+  } else {
+    aplicarIdentidad();
+  }
+}
+
+function elegirIdentidad(puedeycancelar) {
+  const overlay = document.getElementById('bienvenida');
+  const cont = document.getElementById('bienvenida-botones');
+  cont.innerHTML = PERSONAS.map(p => `<button onclick="setIdentidad('${p}')">${p}</button>`).join('');
+  overlay.style.display = 'flex';
+}
+
+function setIdentidad(nombre) {
+  identidad = nombre;
+  localStorage.setItem(IDENTIDAD_KEY, nombre);
+  document.getElementById('bienvenida').style.display = 'none';
+  aplicarIdentidad();
+  mostrarToast('Hola, ' + nombre + ' 👋');
+}
+
+function aplicarIdentidad() {
+  const span = document.getElementById('quien-soy-nombre');
+  if (span) span.textContent = identidad || '—';
+  // Poner a la persona como autor por defecto en todos los select
+  SECCIONES.forEach(s => {
+    const sel = document.getElementById('autor-' + s);
+    if (sel && identidad) {
+      const opt = [...sel.options].find(o => o.value === identidad);
+      if (opt) sel.value = identidad;
+    }
+  });
+}
+
+// ===================== EXPORTAR MIS APORTES =====================
+function exportarMisAportes() {
+  if (!identidad) { elegirIdentidad(false); return; }
+
+  // Solo las ideas cargadas por esta persona
+  const misIdeas = {};
+  let total = 0;
+  SECCIONES.forEach(s => {
+    const propias = (ideas[s] || []).filter(i => i.autor === identidad);
+    if (propias.length) { misIdeas[s] = propias; total += propias.length; }
+  });
+
+  let contenido = {};
+  try { contenido = JSON.parse(localStorage.getItem(CONTENT_KEY) || '{}'); } catch(e) {}
+  let calc = {};
+  try { calc = JSON.parse(localStorage.getItem(CALC_KEY) || '{}'); } catch(e) {}
+
+  const paquete = {
+    tipo: 'inters_canvas_aportes',
+    autor: identidad,
+    fecha: new Date().toISOString(),
+    ideas: misIdeas,
+    ediciones_texto: contenido,
+    ediciones_datos: calc,
+    total_ideas: total
+  };
+
+  if (total === 0 && Object.keys(contenido).length === 0) {
+    if (!confirm('Todavía no cargaste ninguna idea ni edición. ¿Querés enviar el archivo igual (vacío)?')) return;
+  }
+
+  const blob = new Blob([JSON.stringify(paquete, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const fechaCorta = new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
+  a.href = url;
+  a.download = `aportes_${identidad}_${fechaCorta}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast(`Aportes de ${identidad} listos para enviar ✓`);
+}
+
+// ===================== IMPORTAR APORTES =====================
+function importarAportes() {
+  const input = document.getElementById('file-import');
+  input.value = '';
+  input.onchange = (e) => {
+    const archivos = Array.from(e.target.files);
+    if (!archivos.length) return;
+    let procesados = 0;
+    let resumen = [];
+
+    archivos.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const paquete = JSON.parse(ev.target.result);
+          if (paquete.tipo !== 'inters_canvas_aportes') {
+            resumen.push(`⚠ ${file.name}: no es un archivo de aportes válido`);
+          } else {
+            const n = fusionarAportes(paquete);
+            resumen.push(`✓ ${paquete.autor}: ${n} ideas incorporadas`);
+          }
+        } catch(err) {
+          resumen.push(`⚠ ${file.name}: error al leer`);
+        }
+        procesados++;
+        if (procesados === archivos.length) {
+          guardar();
+          SECCIONES.forEach(s => renderIdeas(s));
+          actualizarResumen();
+          alert('Importación completa:\n\n' + resumen.join('\n'));
+          mostrarToast('Aportes consolidados ✓');
+        }
+      };
+      reader.readAsText(file);
+    });
+  };
+  input.click();
+}
+
+function fusionarAportes(paquete) {
+  let agregadas = 0;
+  const autor = paquete.autor || 'Desconocido';
+
+  // Fusionar ideas, evitando duplicados por id
+  if (paquete.ideas) {
+    Object.keys(paquete.ideas).forEach(seccion => {
+      if (!ideas[seccion]) ideas[seccion] = [];
+      const idsExistentes = new Set(ideas[seccion].map(i => i.id));
+      paquete.ideas[seccion].forEach(idea => {
+        if (!idsExistentes.has(idea.id)) {
+          // Asegurar que el autor quede registrado correctamente
+          idea.autor = idea.autor || autor;
+          ideas[seccion].push(idea);
+          agregadas++;
+        }
+      });
+    });
+  }
+  return agregadas;
+}
+
+// ===================== IDENTIDAD: init =====================
+
+// ===================== START =====================
+init();
+setupCalc();
+initIdentidad();
+</script>
+
+
+</body></html>
